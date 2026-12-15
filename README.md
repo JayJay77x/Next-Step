@@ -32,4 +32,4 @@ This repository started without an application framework, backend, database, aut
 
 ## Deploy to Vercel
 
-Import the GitHub repository in Vercel. The project uses the Vite preset, `npm run build`, and `dist` as its output directory. No environment variables are required. A Vercel project has not yet been created or connected for this account.
+Import the GitHub repository in Vercel. The project uses the Vite preset, `npm run build`, and `dist` as its output directory. No environment variables are required. The Vercel project is configured for Vite with `npm run build` and `dist`. To enable deployments from this GitHub repository, connect GitHub under Vercel Login Connections and link the repository in the project's Git settings.
