@@ -2,25 +2,35 @@
 
 A calm, responsive productivity workspace for turning big goals into manageable next steps.
 
-## Run locally (Replit or a local machine)
+## Run locally or in Replit
 
 - Node.js 20 or newer
 - `npm install`
-- `npm run dev` (Vite listens on `0.0.0.0`)
-- `npm run build` to create the static production bundle in `dist/`
-- `npm run preview` to serve the production build
+- `npm run dev` starts the API and Vite (preview on port 5173)
+- `npm run build` builds the static frontend into `dist/`
+- `npm start` serves the production build and API together on `PORT` (default 3000)
 
-In Replit, use the Node.js template and run `npm run dev`. The Vite development server binds to all interfaces for the Replit preview.
+The development server binds to `0.0.0.0`; Vite proxies `/api` to the Express server. For Replit, use the Node.js template, run `npm run dev`, and expose port 5173 for development. For deployment, build and run `npm start`. Set `DATA_DIR` to persistent storage (for example, Replit's persistent disk) so the SQLite database survives redeploys. The default database path is `data/nextstep.sqlite` and is gitignored.
 
-## What's implemented
+## Features
 
-- Responsive overview dashboard with today's focus, upcoming steps, project progress, and task completion.
-- Create projects and tasks; set task date and priority; complete/reopen tasks; delete projects (and their associated tasks).
-- Planner views for today, tomorrow, this week, later, and overdue tasks.
-- Progress summary, a seven-day completion chart, and transparent milestone counts.
-- Search across task titles and project names, light/dark mode, and browser-local persistence.
-- Goal-to-steps planning uses a built-in, rules-based template. The app does **not** connect to an AI model or claim that generated steps are AI-generated.
+- Responsive overview, daily focus, upcoming deadlines, and project completion.
+- Create, edit, and delete projects; create, prioritize, schedule, complete, and reopen tasks.
+- Planner groupings for today, tomorrow, this week, later, and overdue tasks.
+- Progress analytics, a seven-day completion chart, and milestone counts.
+- Search, light/dark mode, private accounts, and server-persisted workspace data.
+- Server-side AI goal breakdown when configured, with an explicitly labeled built-in template fallback otherwise.
 
-## Data, security, and deployment boundary
+## Accounts and data
 
-This initial implementation stores workspace state in the current browser's `localStorage`. There is no server, shared database, account system, or authentication, so data is not synced across browsers or users. Do not enter sensitive information. A real AI integration, authentication, and shared database require a trusted backend and configured provider credentials; no API key is included in client code. The Vite build can be deployed as a static site, but a production multi-user service needs that backend layer.
+Accounts use scrypt password hashing and opaque, HTTP-only, SameSite cookies. Each account's tasks/projects are stored separately in SQLite. Use HTTPS in production; the server sets Secure session cookies when `NODE_ENV=production`. SQLite is suitable for a small single-instance deployment. For multi-instance/high-traffic production, use managed PostgreSQL and a shared session store instead. Keep `DATA_DIR` on persistent storage and back up the SQLite database.
+
+## AI planner configuration
+
+The goal planner calls an OpenAI-compatible chat completions endpoint from the server only. Configure these server environment variables:
+
+- `AI_API_KEY` (required to enable AI)
+- `AI_BASE_URL` (optional; defaults to `https://api.openai.com/v1`)
+- `AI_MODEL` (optional; defaults to `gpt-4o-mini`)
+
+Without `AI_API_KEY`, the application does not pretend AI is active; it presents a clearly marked built-in starter plan. Never put provider credentials in Vite/browser environment variables or commit secrets.
